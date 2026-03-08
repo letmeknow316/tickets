@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEVER Tickets - NBU EUR/UAH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #0b0b12;
+      --bg-2: #15172a;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --text: #f3f4ff;
+      --muted: #aeb3d4;
+      --accent: #ff8a00;
+      --accent-2: #ffd84d;
+      --ok: #66f0b8;
+      --error: #ff7d7d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      font-family: "Manrope", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255, 138, 0, 0.35), transparent 32%),
+        radial-gradient(circle at 90% 10%, rgba(102, 240, 184, 0.25), transparent 30%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+    }
+
+    .orb {
+      position: fixed;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(50px);
+      opacity: 0.5;
+      z-index: -1;
+      animation: drift 12s ease-in-out infinite;
+    }
+
+    .orb.one {
+      background: #ff8a00;
+      top: -80px;
+      left: -60px;
+    }
+
+    .orb.two {
+      background: #66f0b8;
+      bottom: -90px;
+      right: -70px;
+      animation-delay: -5s;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -14px) scale(1.08); }
+    }
+
+    .wrap {
+      width: min(980px, 100%);
+      background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: "Unbounded", sans-serif;
+      font-size: clamp(1.2rem, 2.8vw, 1.9rem);
+      line-height: 1.25;
+      max-width: 560px;
+    }
+
+    .rate-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      min-width: 240px;
+    }
+
+    .rate {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: var(--ok);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      animation: rise 0.5s ease both;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.08s; }
+    .card:nth-child(3) { animation-delay: 0.14s; }
+    .card:nth-child(4) { animation-delay: 0.2s; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 216, 77, 0.65);
+    }
+
+    .name {
+      font-family: "Unbounded", sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: #fff7d3;
+      margin-bottom: 14px;
+      min-height: 2.6em;
+    }
+
+    .prices {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .eur {
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--accent-2);
+    }
+
+    .uah {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #ffffff;
+      transition: color 0.25s ease, text-shadow 0.25s ease, transform 0.25s ease;
+      will-change: transform, text-shadow;
+    }
+
+    .rate {
+      transition: color 0.25s ease, text-shadow 0.25s ease, transform 0.25s ease;
+      will-change: transform, text-shadow;
+    }
+    .flash-tick {
+      animation: shimmer 0.7s ease;
+    }
+
+    .flash-change {
+      animation: valuePop 0.9s ease;
+    }
+
+    @keyframes shimmer {
+      0% { text-shadow: 0 0 0 rgba(255, 216, 77, 0); }
+      50% { text-shadow: 0 0 14px rgba(255, 216, 77, 0.65); }
+      100% { text-shadow: 0 0 0 rgba(255, 216, 77, 0); }
+    }
+
+    @keyframes valuePop {
+      0% { transform: scale(1); text-shadow: 0 0 0 rgba(102, 240, 184, 0); }
+      35% { transform: scale(1.045); text-shadow: 0 0 18px rgba(102, 240, 184, 0.85); color: #e6fff4; }
+      100% { transform: scale(1); text-shadow: 0 0 0 rgba(102, 240, 184, 0); }
+    }
+
+    .hint {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 740px) {
+      .wrap { padding: 18px; border-radius: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .rate-box { width: 100%; }
+      .head { margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <main class="wrap">
+    <section class="head">
+      <h1>SEVER TICKETS<br />Актуальная продажа по живому курсу</h1>
+      <div class="rate-box">
+        <div class="rate" id="rate">1 EUR = ... UAH</div>
+        <div class="meta" id="updatedAt">Обновление курса...</div>
+        <div class="status" id="status">Подключение к НБУ...</div>
+      </div>
+    </section>
+
+    <section class="grid" id="ticketGrid"></section>
+  </main>
+
+  <script>
+    const TICKETS = [
+      { name: "Обычный (с репостом)", eur: 7 },
+      { name: "Обычный (без репоста)", eur: 9 },
+      { name: "VIP", eur: 15 },
+      { name: "Backstage", eur: 30 }
+    ];
+
+    const rateEl = document.getElementById("rate");
+    const updatedAtEl = document.getElementById("updatedAt");
+    const statusEl = document.getElementById("status");
+    const ticketGrid = document.getElementById("ticketGrid");
+
+    function createCards() {
+      ticketGrid.innerHTML = "";
+      TICKETS.forEach((ticket, index) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <h2 class="name">${ticket.name}</h2>
+          <div class="prices">
+            <span class="eur">€${ticket.eur}</span>
+            <span class="uah" id="uah-${index}">...</span>
+          </div>
+          <p class="hint">Проверка курса каждые 5 секунд</p>
+        `;
+        ticketGrid.appendChild(card);
+      });
+    }
+
+    function updateTicketPrices(rate) {
+      TICKETS.forEach((ticket, index) => {
+        const el = document.getElementById(`uah-${index}`);
+        if (!el) return;
+        const uahValue = Math.round(ticket.eur * rate);
+        el.textContent = `≈ ${uahValue.toLocaleString("uk-UA")} грн`;
+      });
+    }
+
+    function triggerValueAnimation(changed) {
+      const className = changed ? "flash-change" : "flash-tick";
+
+      rateEl.classList.remove("flash-change", "flash-tick");
+      void rateEl.offsetWidth;
+      rateEl.classList.add(className);
+
+      TICKETS.forEach((_, index) => {
+        const el = document.getElementById(`uah-${index}`);
+        if (!el) return;
+        el.classList.remove("flash-change", "flash-tick");
+        void el.offsetWidth;
+        el.classList.add(className);
+      });
+    }
+
+    let lastRate = null;
+
+    async function fetchRateFromNBU() {
+      const url = `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=EUR&json&_=${Date.now()}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("NBU API error");
+
+      const data = await res.json();
+      const rate = Array.isArray(data) ? data[0]?.rate : null;
+      const exchangeDate = Array.isArray(data) ? data[0]?.exchangedate : null;
+      if (typeof rate !== "number") throw new Error("Invalid NBU response");
+      return { rate, exchangeDate, source: "НБУ" };
+    }
+
+    function setErrorState(message) {
+      statusEl.textContent = message;
+      statusEl.classList.add("error");
+    }
+
+    function setOkState(message) {
+      statusEl.textContent = message;
+      statusEl.classList.remove("error");
+    }
+
+    async function refreshRate() {
+      try {
+        const { rate, source, exchangeDate } = await fetchRateFromNBU();
+        const hasChanged = lastRate !== null && Math.abs(rate - lastRate) > 0.00001;
+
+        rateEl.textContent = `1 EUR = ${rate.toFixed(4).replace('.', ',')} UAH`;
+        updatedAtEl.textContent = `Обновлено: ${new Date().toLocaleString("uk-UA")} (дата курса НБУ: ${exchangeDate || '-'})`;
+
+        updateTicketPrices(rate);
+        triggerValueAnimation(hasChanged);
+
+        if (hasChanged) {
+          setOkState(`Курс НБУ изменился -> суммы обновлены (${source})`);
+        } else {
+          setOkState(`Курс НБУ без изменений (${source})`);
+        }
+
+        lastRate = rate;
+      } catch (err) {
+        setErrorState("НБУ временно недоступен. Повтор через 5 секунд...");
+      }
+    }
+
+    createCards();
+    refreshRate();
+    setInterval(refreshRate, 5000);
+  </script>
+</body>
+</html>
