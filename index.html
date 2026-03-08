@@ -15,17 +15,12 @@
       --card-border: rgba(255, 255, 255, 0.16);
       --text: #f3f4ff;
       --muted: #aeb3d4;
-      --accent: #ff8a00;
       --accent-2: #ffd84d;
       --ok: #66f0b8;
       --error: #ff7d7d;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100svh;
@@ -52,18 +47,8 @@
       animation: drift 12s ease-in-out infinite;
     }
 
-    .orb.one {
-      background: #ff8a00;
-      top: -80px;
-      left: -60px;
-    }
-
-    .orb.two {
-      background: #66f0b8;
-      bottom: -90px;
-      right: -70px;
-      animation-delay: -5s;
-    }
+    .orb.one { background: #ff8a00; top: -80px; left: -60px; }
+    .orb.two { background: #66f0b8; bottom: -90px; right: -70px; animation-delay: -5s; }
 
     @keyframes drift {
       0%, 100% { transform: translate(0, 0) scale(1); }
@@ -107,23 +92,13 @@
       font-weight: 800;
       font-size: 1.1rem;
       letter-spacing: 0.02em;
+      transition: color 0.25s ease, text-shadow 0.25s ease, transform 0.25s ease;
+      will-change: transform, text-shadow;
     }
 
-    .meta {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .status {
-      margin-top: 6px;
-      font-size: 0.86rem;
-      color: var(--ok);
-    }
-
-    .status.error {
-      color: var(--error);
-    }
+    .meta { font-size: 0.86rem; color: var(--muted); margin-top: 4px; }
+    .status { margin-top: 6px; font-size: 0.86rem; color: var(--ok); }
+    .status.error { color: var(--error); }
 
     .grid {
       display: grid;
@@ -149,10 +124,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(255, 216, 77, 0.65);
-    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(255, 216, 77, 0.65); }
 
     .name {
       font-family: "Unbounded", sans-serif;
@@ -170,11 +142,7 @@
       flex-wrap: wrap;
     }
 
-    .eur {
-      font-weight: 800;
-      font-size: 1.4rem;
-      color: var(--accent-2);
-    }
+    .eur { font-weight: 800; font-size: 1.4rem; color: var(--accent-2); }
 
     .uah {
       font-weight: 700;
@@ -184,17 +152,8 @@
       will-change: transform, text-shadow;
     }
 
-    .rate {
-      transition: color 0.25s ease, text-shadow 0.25s ease, transform 0.25s ease;
-      will-change: transform, text-shadow;
-    }
-    .flash-tick {
-      animation: shimmer 0.7s ease;
-    }
-
-    .flash-change {
-      animation: valuePop 0.9s ease;
-    }
+    .flash-tick { animation: shimmer 0.7s ease; }
+    .flash-change { animation: valuePop 0.9s ease; }
 
     @keyframes shimmer {
       0% { text-shadow: 0 0 0 rgba(255, 216, 77, 0); }
@@ -208,12 +167,36 @@
       100% { transform: scale(1); text-shadow: 0 0 0 rgba(102, 240, 184, 0); }
     }
 
-    .hint {
-      margin-top: 4px;
+    .hint { margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
+
+    .currency-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 0.8rem;
       color: var(--muted);
     }
 
+    .currency-select {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f4ff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 6px 28px 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #ffd84d 50%),
+        linear-gradient(135deg, #ffd84d 50%, transparent 50%);
+      background-position:
+        calc(100% - 14px) calc(50% - 2px),
+        calc(100% - 9px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
     @media (max-width: 740px) {
       .wrap { padding: 18px; border-radius: 20px; }
       .grid { grid-template-columns: 1fr; }
@@ -247,65 +230,129 @@
       { name: "Backstage", eur: 30 }
     ];
 
+    const QUOTE_CURRENCIES = {
+      UAH: { label: "UAH", suffix: "грн", decimals: 0 },
+      USD: { label: "USD", symbol: "$", decimals: 2 },
+      BGN: { label: "BGN", suffix: "лв", decimals: 2 }
+    };
+
+    const BGN_PER_EUR_OLD = 1.95583;
+
     const rateEl = document.getElementById("rate");
     const updatedAtEl = document.getElementById("updatedAt");
     const statusEl = document.getElementById("status");
     const ticketGrid = document.getElementById("ticketGrid");
 
+    const selectedQuoteByCard = {};
+    let lastRate = null;
+    let latestRates = null;
+
+    function formatQuotePrice(eurPrice, code, rates) {
+      if (code === "UAH") {
+        const value = Math.round(eurPrice * rates.eurToUah);
+        return `≈ ${value.toLocaleString("uk-UA")} ${QUOTE_CURRENCIES.UAH.suffix}`;
+      }
+
+      if (code === "USD") {
+        const value = eurPrice * rates.eurToUsd;
+        const formatted = value.toLocaleString("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `≈ ${QUOTE_CURRENCIES.USD.symbol}${formatted}`;
+      }
+
+      const value = eurPrice * BGN_PER_EUR_OLD;
+      const formatted = value.toLocaleString("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `≈ ${formatted} ${QUOTE_CURRENCIES.BGN.suffix}`;
+    }
+
     function createCards() {
       ticketGrid.innerHTML = "";
+
       TICKETS.forEach((ticket, index) => {
+        selectedQuoteByCard[index] = "UAH";
+
         const card = document.createElement("article");
         card.className = "card";
         card.innerHTML = `
           <h2 class="name">${ticket.name}</h2>
           <div class="prices">
             <span class="eur">€${ticket.eur}</span>
-            <span class="uah" id="uah-${index}">...</span>
+            <span class="uah" id="quote-${index}">...</span>
           </div>
           <p class="hint">Проверка курса каждые 5 секунд</p>
+          <div class="currency-row">
+            <span>Валюта 2-й суммы:</span>
+            <select class="currency-select" id="currency-${index}">
+              <option value="UAH" selected>UAH</option>
+              <option value="USD">USD</option>
+              <option value="BGN">BGN</option>
+            </select>
+          </div>
         `;
+
         ticketGrid.appendChild(card);
       });
-    }
-
-    function updateTicketPrices(rate) {
-      TICKETS.forEach((ticket, index) => {
-        const el = document.getElementById(`uah-${index}`);
-        if (!el) return;
-        const uahValue = Math.round(ticket.eur * rate);
-        el.textContent = `≈ ${uahValue.toLocaleString("uk-UA")} грн`;
-      });
-    }
-
-    function triggerValueAnimation(changed) {
-      const className = changed ? "flash-change" : "flash-tick";
-
-      rateEl.classList.remove("flash-change", "flash-tick");
-      void rateEl.offsetWidth;
-      rateEl.classList.add(className);
 
       TICKETS.forEach((_, index) => {
-        const el = document.getElementById(`uah-${index}`);
-        if (!el) return;
-        el.classList.remove("flash-change", "flash-tick");
-        void el.offsetWidth;
-        el.classList.add(className);
+        const select = document.getElementById(`currency-${index}`);
+        if (!select) return;
+        select.addEventListener("change", (event) => {
+          selectedQuoteByCard[index] = event.target.value;
+          if (latestRates) {
+            updateQuotePrice(index, latestRates);
+            triggerSingleAnimation(index, false);
+          }
+        });
       });
     }
 
-    let lastRate = null;
+    function updateQuotePrice(index, rates) {
+      const ticket = TICKETS[index];
+      const code = selectedQuoteByCard[index] || "UAH";
+      const quoteEl = document.getElementById(`quote-${index}`);
+      if (!quoteEl) return;
+      quoteEl.textContent = formatQuotePrice(ticket.eur, code, rates);
+    }
+
+    function updateAllQuotePrices(rates) {
+      TICKETS.forEach((_, index) => updateQuotePrice(index, rates));
+    }
+
+    function triggerSingleAnimation(index, changed) {
+      const className = changed ? "flash-change" : "flash-tick";
+      const quoteEl = document.getElementById(`quote-${index}`);
+      if (!quoteEl) return;
+      quoteEl.classList.remove("flash-change", "flash-tick");
+      void quoteEl.offsetWidth;
+      quoteEl.classList.add(className);
+    }
+
+    function triggerQuoteAnimation(changed) {
+      TICKETS.forEach((_, index) => triggerSingleAnimation(index, changed));
+    }
 
     async function fetchRateFromNBU() {
-      const url = `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=EUR&json&_=${Date.now()}`;
+      const url = `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json&_=${Date.now()}`;
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error("NBU API error");
 
       const data = await res.json();
-      const rate = Array.isArray(data) ? data[0]?.rate : null;
-      const exchangeDate = Array.isArray(data) ? data[0]?.exchangedate : null;
-      if (typeof rate !== "number") throw new Error("Invalid NBU response");
-      return { rate, exchangeDate, source: "НБУ" };
+      const eur = Array.isArray(data) ? data.find((item) => item?.cc === "EUR") : null;
+      const usd = Array.isArray(data) ? data.find((item) => item?.cc === "USD") : null;
+
+      const eurToUah = eur?.rate;
+      const usdToUah = usd?.rate;
+      const exchangeDate = eur?.exchangedate || null;
+
+      if (typeof eurToUah !== "number" || typeof usdToUah !== "number") {
+        throw new Error("Invalid NBU response");
+      }
+
+      return {
+        eurToUah,
+        eurToUsd: eurToUah / usdToUah,
+        exchangeDate,
+        source: "НБУ"
+      };
     }
 
     function setErrorState(message) {
@@ -320,23 +367,24 @@
 
     async function refreshRate() {
       try {
-        const { rate, source, exchangeDate } = await fetchRateFromNBU();
-        const hasChanged = lastRate !== null && Math.abs(rate - lastRate) > 0.00001;
+        const rates = await fetchRateFromNBU();
+        const hasChanged = lastRate !== null && Math.abs(rates.eurToUah - lastRate) > 0.00001;
 
-        rateEl.textContent = `1 EUR = ${rate.toFixed(4).replace('.', ',')} UAH`;
-        updatedAtEl.textContent = `Обновлено: ${new Date().toLocaleString("uk-UA")} (дата курса НБУ: ${exchangeDate || '-'})`;
+        rateEl.textContent = `1 EUR = ${rates.eurToUah.toFixed(4).replace('.', ',')} UAH`;
+        updatedAtEl.textContent = `Обновлено: ${new Date().toLocaleString("uk-UA")} (дата курса НБУ: ${rates.exchangeDate || "-"})`;
 
-        updateTicketPrices(rate);
-        triggerValueAnimation(hasChanged);
+        latestRates = rates;
+        updateAllQuotePrices(rates);
+        triggerQuoteAnimation(hasChanged);
 
         if (hasChanged) {
-          setOkState(`Курс НБУ изменился -> суммы обновлены (${source})`);
+          setOkState(`Курс НБУ изменился -> суммы обновлены (${rates.source})`);
         } else {
-          setOkState(`Курс НБУ без изменений (${source})`);
+          setOkState(`Курс НБУ без изменений (${rates.source})`);
         }
 
-        lastRate = rate;
-      } catch (err) {
+        lastRate = rates.eurToUah;
+      } catch {
         setErrorState("НБУ временно недоступен. Повтор через 5 секунд...");
       }
     }
